@@ -48,6 +48,9 @@ const char * gIOKernelConfigTables =
     "   {"
     "     'IOClass'         = ArmDTPlatform;"
     "     'IOProviderClass' = IOPlatformExpertDevice;"
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+    "     'IONameMatch'     = 'device-tree';"
+#endif
     "     'IOProbeScore'    = 5000:32;"
     "   },"
     "   {"
@@ -109,6 +112,18 @@ const char * gIOKernelConfigTables =
     "     'IOClass'         = NativeMtkUfs;"
     "     'IOProviderClass' = IOResources;"
     "     'IOResourceMatch' = IOBSD;"
+    "     'IOProbeScore'    = 1000:32;"
+    "   }"
+#endif
+#if defined(ARM64_BOARD_CONFIG_T70PRO) && defined(XNU_T70_UFS) && XNU_T70_UFS
+    "   ,{"
+    "     'IOClass'         = T70UfsControllerProvider;"
+    "     'IOProviderClass' = IOResources;"
+    "     'IOResourceMatch' = IOBSD;"
+    "     'IOProbeScore'    = 1000:32;"
+    "   },{"
+    "     'IOClass'         = NativeT70UfsBlock;"
+    "     'IOProviderClass' = T70UfsControllerProvider;"
     "     'IOProbeScore'    = 1000:32;"
     "   }"
 #endif

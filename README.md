@@ -4,6 +4,13 @@ XNU kernel is part of the Darwin operating system for use in macOS and iOS opera
 XNU is a hybrid kernel combining the Mach kernel developed at Carnegie Mellon University with components from FreeBSD and a C++ API for writing drivers called IOKit.
 XNU runs on x86_64 and ARM64 for both single processor and multi-processor configurations.
 
+## T70 Pro development
+
+The `t70pro` branch adds a separate `T70PRO` machine target from stock MT6789
+CPU/GIC/timer evidence. See [bring-up status and checks](doc/t70pro-bringup.md).
+Build both profiles and run the CPU checks using [RECOVERY.md](RECOVERY.md).
+Physical boot and OS user space remain unverified.
+
 ## The XNU Source Tree
 
 * `config` - configurations for exported apis for supported architecture and platform

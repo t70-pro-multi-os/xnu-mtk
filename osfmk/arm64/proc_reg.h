@@ -195,6 +195,12 @@
 /* D-Cache, 128KB for Avalanche, 8-way. 64KB for Blizzard, 8-way. */
 #define MMU_CLINE   6                      /* cache line size is 1<<MMU_CLINE (64) */
 
+#elif defined (T70PRO)
+
+/* Cortex-A55 and Cortex-A76 instruction/data cache lines are 64 bytes. */
+#define MMU_I_CLINE 6
+#define MMU_CLINE   6
+
 #elif defined (BCM2837) /* Raspberry Pi 3 */
 
 /* I-Cache. We don't have detailed spec so we just follow the ARM technical reference. */

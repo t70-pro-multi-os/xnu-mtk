@@ -165,7 +165,8 @@ ZONE_DEFINE_TYPE(percpu_u64_zone, "percpu.64", uint64_t,
 #define ZONE_GUARD_SPARSE       (64  * 1024)
 #endif /* ZSECURITY_CONFIG(SAD_FENG_SHUI) */
 
-#if XNU_PLATFORM_MacOSX
+/* The native T70PRO 4K heap cannot accommodate the macOS 128 GiB VA claim. */
+#if XNU_PLATFORM_MacOSX && !(defined(ARM64_BOARD_CONFIG_T70PRO) && !__ARM_16K_PG__)
 #define ZONE_MAP_MAX            (32ULL << 30)
 #define ZONE_MAP_VA_SIZE        (128ULL << 30)
 #else /* XNU_PLATFORM_MacOSX */

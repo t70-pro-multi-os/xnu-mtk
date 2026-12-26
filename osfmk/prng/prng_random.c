@@ -421,15 +421,17 @@ random_bool_gen_bits(struct bool_gen * bg, unsigned int * buffer, unsigned int c
 	return rbits;
 }
 
-/* Internal source-provider verification; no replacement callbacks or skipped POST. */
+/* Source-provider evaluation, used only when a real prelinked provider is absent. */
 #if defined(XNU_SOURCE_CORECRYPTO14)
 #include <kern/startup.h>
 #include <mach/kmod.h>
 #include <mach-o/loader.h>
+#include <libkern/crypto/crypto_internal.h>
 
 extern struct mach_header_64 _mh_execute_header;
 extern kern_return_t corecrypto_kext_start(kmod_info_t *, void *);
 SECURITY_READ_ONLY_LATE(kern_return_t) source_corecrypto14_status = KERN_FAILURE;
+SECURITY_READ_ONLY_LATE(uint32_t) source_corecrypto14_prelinked_ready = 0;
 
 static void
 source_corecrypto14_bootstrap(void)
@@ -440,6 +442,19 @@ source_corecrypto14_bootstrap(void)
 		.version = "14.0",
 	};
 	uint32_t mode = 0;
+
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+	/* PE_init_iokit may already have started the original crypto kext.
+	 * Keep that provider and PRNG; leave source POST status as not run.
+	 */
+	if (prng_ready || g_crypto_funcs != NULL) {
+		if (!prng_ready || g_crypto_funcs == NULL) {
+			panic("incomplete prelinked crypto provider initialization");
+		}
+		source_corecrypto14_prelinked_ready = 1;
+		return;
+	}
+#endif
 
 	if (PE_parse_boot_argn("fips_mode", &mode, sizeof(mode)) && mode != 0) {
 		panic("source corecrypto verification requires complete default POST");

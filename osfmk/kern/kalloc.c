@@ -150,6 +150,13 @@ static const uint16_t kt_zone_cfg[] = {
 
 #define MAX_K_ZONE(kzc) (uint32_t)(sizeof(kzc) / sizeof(kzc[0]))
 
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+/* The T70PRO type distribution needs 34 entries, including the shared zone. */
+#define KALLOC_TYPE_FIXED_ZONE_LIMIT 64
+#else
+#define KALLOC_TYPE_FIXED_ZONE_LIMIT 32
+#endif
+
 /*
  * kalloc_type callsites are assigned a zone during early boot. They
  * use the dlut[] (direct lookup table), indexed by size normalized
@@ -1679,7 +1686,7 @@ kalloc_type_distribute_zone_for_type(
 	uint16_t            zones_total_type,
 	uint16_t            total_types,
 	uint16_t           *kt_skip_list,
-	zone_t              kt_zones_for_size[32],
+	zone_t              kt_zones_for_size[KALLOC_TYPE_FIXED_ZONE_LIMIT],
 	uint16_t            type_zones_start,
 	zone_t              sig_zone,
 	zone_t              shared_zone)
@@ -1776,8 +1783,8 @@ kalloc_type_create_zones_fixed(
 		}
 
 		zone_carry = 0;
-		assert(n_zones_sig + n_zones_type + 1 <= 32);
-		zone_t kt_zones_for_size[32] = {};
+		assert(n_zones_sig + n_zones_type + 1 <= KALLOC_TYPE_FIXED_ZONE_LIMIT);
+		zone_t kt_zones_for_size[KALLOC_TYPE_FIXED_ZONE_LIMIT] = {};
 		kalloc_type_create_zone_for_size(kt_zones_for_size,
 		    n_zones_sig + n_zones_type, z_size);
 

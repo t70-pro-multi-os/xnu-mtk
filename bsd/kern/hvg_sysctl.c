@@ -142,6 +142,7 @@ sysctl_vmm_present(__unused struct sysctl_oid *oidp,
 #if defined(__arm64__)
 	extern int IODTGetDefault(const char *key, void *infoAddr, unsigned int infoSize );
 	(void) IODTGetDefault("vmm-present", &vmm_present, sizeof(vmm_present));
+#if !defined(ARM64_BOARD_CONFIG_T70PRO)
 	/* fb164: this port runs iOS userspace on bare metal, and watchdogd treats
 	 * "no vmm-present" plus "no IOWatchdog service" as unrecoverable: it takes
 	 * the __os_crash() path at +0xab0c instead of the graceful VM exit.  The
@@ -156,6 +157,7 @@ sysctl_vmm_present(__unused struct sysctl_oid *oidp,
 			vmm_present = 0;
 		}
 	}
+#endif /* !ARM64_BOARD_CONFIG_T70PRO: retain the declared T70PRO platform */
 #elif defined(__x86_64__)
 	extern boolean_t cpuid_vmm_present(void);
 	vmm_present = cpuid_vmm_present();

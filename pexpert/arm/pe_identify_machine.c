@@ -11,6 +11,7 @@
 #include <machine/machine_routines.h>
 
 #include <kern/clock.h>
+#include <kern/debug.h>
 #include <kern/locks.h>
 
 /* Local declarations */
@@ -62,10 +63,26 @@ pe_identify_machine(boot_args * bootArgs)
 
 	while (kSuccess == SecureDTIterateEntries(&iter, &cpu)) {
 		if ((kSuccess != SecureDTGetProperty(cpu, "state", &value, &size)) ||
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+		    size != sizeof("running") ||
+#endif
 		    (strncmp((char const *)value, "running", size) != 0)) {
 			continue;
 		}
 
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+		/* The loader passes exactly one running CPU and a 32-bit timebase.
+		 * Reject a stale ADT before using it to convert timer deadlines. */
+		uint64_t counter_hz;
+		__asm__ volatile ("mrs %0, cntfrq_el0" : "=r" (counter_hz));
+		if (gPEClockFrequencyInfo.dec_clock_rate_hz != 0 ||
+		    SecureDTGetProperty(cpu, "timebase-frequency", &value, &size) != kSuccess ||
+		    size != sizeof(uint32_t) || counter_hz == 0 ||
+		    *(uint32_t const *)value != counter_hz) {
+			panic("T70PRO: invalid boot CPU timebase");
+		}
+		gPEClockFrequencyInfo.timebase_frequency_hz = counter_hz;
+#else
 		/* Find the time base frequency first. */
 		if (SecureDTGetProperty(cpu, "timebase-frequency", &value, &size) == kSuccess) {
 			/*
@@ -79,6 +96,7 @@ pe_identify_machine(boot_args * bootArgs)
 				gPEClockFrequencyInfo.timebase_frequency_hz = *(uint32_t const *)value;
 			}
 		}
+#endif
 		gPEClockFrequencyInfo.dec_clock_rate_hz = gPEClockFrequencyInfo.timebase_frequency_hz;
 
 		/* Find the bus frequency next. */
@@ -150,6 +168,16 @@ pe_identify_machine(boot_args * bootArgs)
 	gPEClockFrequencyInfo.bus_clock_rate_num = gPEClockFrequencyInfo.bus_clock_rate_hz;
 	gPEClockFrequencyInfo.bus_clock_rate_den = 1;
 
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+	if (gPEClockFrequencyInfo.dec_clock_rate_hz == 0) {
+		panic("T70PRO: no running CPU in ADT");
+	}
+	/* Neither a CPU clock nor a bus clock is supplied by the T70 loader.
+	 * Leave the ratios unknown instead of dividing by zero. */
+	if (gPEClockFrequencyInfo.bus_clock_rate_hz == 0) {
+		return;
+	}
+#endif
 	gPEClockFrequencyInfo.bus_to_cpu_rate_num =
 	    (2 * gPEClockFrequencyInfo.cpu_clock_rate_hz) / gPEClockFrequencyInfo.bus_clock_rate_hz;
 	gPEClockFrequencyInfo.bus_to_cpu_rate_den = 2;

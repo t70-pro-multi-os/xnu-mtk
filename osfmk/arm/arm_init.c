@@ -632,6 +632,14 @@ arm_init(
 	pal_hib_init();
 #endif /* HIBERNATION */
 
+#if defined(ARM64_BOARD_CONFIG_T70PRO)
+	/* The loader owns this entire window; no installed-DRAM census is available. */
+	if (args->memSize == 0 || args->physBase > UINT64_MAX - args->memSize) {
+		panic("%s: Invalid loader-owned RAM window", __FUNCTION__);
+	}
+	gDramBase = args->physBase;
+	gDramSize = args->memSize;
+#else
 	/*
 	 * gPhysBase/Size only represent kernel-managed memory. These globals represent
 	 * the actual DRAM base address and size as reported by iBoot through the
@@ -654,6 +662,8 @@ arm_init(
 
 	gDramBase = *dram_base;
 	gDramSize = *dram_size;
+
+#endif
 
 	/*
 	 * Initialize the stack protector for all future calls

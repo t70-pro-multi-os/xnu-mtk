@@ -140,6 +140,16 @@
 #define CORE_NCTRS                     8 /* Placeholder; KPC is not enabled for this target */
 #endif  /* ARM64_BOARD_CONFIG_BCM2837 */
 
+#ifdef ARM64_BOARD_CONFIG_T70PRO
+#include <pexpert/arm64/T70PRO.h>
+
+#define MAX_L2_CLINE                   6
+#define MAX_CPUS                       8
+/* Logical E/P groups; AFF1 is a core number, so HAS_CLUSTER stays unset. */
+#define MAX_CPU_CLUSTERS               2
+#define CORE_NCTRS                     2 /* Generic bookkeeping; no Apple PMU. */
+#endif /* ARM64_BOARD_CONFIG_T70PRO */
+
 #ifdef ARM64_BOARD_CONFIG_VMAPPLE
 #include <pexpert/arm64/VMAPPLE.h>
 

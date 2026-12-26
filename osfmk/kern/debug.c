@@ -1022,6 +1022,7 @@ panic(const char *str, ...)
 {
 	va_list panic_str_args;
 
+#if !defined(ARM64_BOARD_CONFIG_T70PRO)
 	/* yunluo: an OOM panic dies inside the paniclog builder before the later
 	 * flush hook runs (expdbxnu17: text never reached the ring, no marker).
 	 * Put the raw string into the console ring and flush to expdb here,
@@ -1042,6 +1043,7 @@ panic(const char *str, ...)
 			}
 		}
 	}
+#endif /* donor partition logging is not a T70PRO backend */
 
 	va_start(panic_str_args, str);
 	panic_trap_to_debugger(str, &panic_str_args, 0, NULL, 0, NULL, (unsigned long)(char *)__builtin_return_address(0));
@@ -1390,6 +1392,7 @@ debugger_collect_diagnostics(unsigned int exception, unsigned int code, unsigned
 		}
 		paniclog_append_noflush("\n");
 
+#if !defined(ARM64_BOARD_CONFIG_T70PRO)
 		/*
 		 * yunluo: the panic text above went through consdebug_putc, so it is
 		 * already in the console ring that the expdb log writer drains.  The
@@ -1401,6 +1404,7 @@ debugger_collect_diagnostics(unsigned int exception, unsigned int code, unsigned
 		if (yunluo_panic_flush) {
 			yunluo_panic_flush();
 		}
+#endif /* donor partition logging is not a T70PRO backend */
 	}
 #if defined(__x86_64__)
 	else if (((debugger_current_op == DBOP_DEBUGGER) && debugger_is_panic)) {

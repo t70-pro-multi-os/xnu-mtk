@@ -133,7 +133,11 @@ extern int PAGE_SHIFT_CONST;
 
 /* system-wide values */
 #define MACH_VM_MIN_ADDRESS_RAW 0x0ULL
-#if defined(XNU_PLATFORM_MacOSX) || defined(XNU_PLATFORM_DriverKit)
+/* The native T70PRO 4K port nests the commpage in the top GiB below 64 GiB.
+ * shortcut: retain the 63 GiB user limit until a larger native page-table layout is implemented. */
+#if defined(ARM64_BOARD_CONFIG_T70PRO) && !__ARM_16K_PG__
+#define MACH_VM_MAX_ADDRESS_RAW 0x0000000FC0000000ULL
+#elif defined(XNU_PLATFORM_MacOSX) || defined(XNU_PLATFORM_DriverKit)
 #define MACH_VM_MAX_ADDRESS_RAW 0x00007FFFFE000000ULL
 #else
 #define MACH_VM_MAX_ADDRESS_RAW 0x0000000FC0000000ULL

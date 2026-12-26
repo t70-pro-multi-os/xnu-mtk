@@ -98,6 +98,12 @@ seekFile(int fd, off_t offset)
 	ToolError err;
 
 	if (offset != lseek(fd, offset, SEEK_SET)) {
+		struct stat st;
+		/* Linux lseek() returns 0 on character devices such as the
+		 * /dev/null that check_all_exports writes to; not an error. */
+		if (0 == fstat(fd, &st) && S_ISCHR(st.st_mode)) {
+			return kErrorNone;
+		}
 		err = kErrorDiskFull;
 	} else {
 		err = kErrorNone;
