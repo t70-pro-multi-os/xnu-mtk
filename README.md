@@ -1,15 +1,27 @@
+# Teclast T70 Pro XNU kernel
+
+This is the [T70 Pro project](https://github.com/t70-pro-multi-os)'s ARM64 XNU
+port for MediaTek MT6789. Both the iPadOS 17 and macOS 14 kernel configurations
+use the [t70pro branch](https://github.com/t70-pro-multi-os/xnu-mtk/tree/t70pro).
+It builds on [woaphone/xnu-mtk at yunluo](https://github.com/woaphone/xnu-mtk/commit/53bc420e5acda41c1689f6690a85841393a347cf).
+
+| Component | Source |
+| --- | --- |
+| Kernel, board configuration and CPU tests | [This tree](doc/t70pro-bringup.md) |
+| Firmware, DarwinBoot integration and QEMU tests | [Mu-Silicium](https://github.com/t70-pro-multi-os/Mu-Silicium/tree/t70pro/Platforms/Teclast/t70proPkg/Xnu) |
+| HX83132 touchscreen development | [t70pro-himax-touch](https://github.com/t70-pro-multi-os/t70pro-himax-touch) |
+
+Start with [the build and recovery guide](RECOVERY.md). QEMU has reached
+early initialization on Cortex-A55 and Cortex-A76 models. With matching
+iPadOS modules the blank HFS+ test reaches PID 1, which stops when it
+cannot find /sbin/launchd. Physical boot and full OS user space remain
+unverified. The repository contains source only.
+
 # What is XNU?
 
 XNU kernel is part of the Darwin operating system for use in macOS and iOS operating systems. XNU is an acronym for X is Not Unix.
 XNU is a hybrid kernel combining the Mach kernel developed at Carnegie Mellon University with components from FreeBSD and a C++ API for writing drivers called IOKit.
 XNU runs on x86_64 and ARM64 for both single processor and multi-processor configurations.
-
-## T70 Pro development
-
-The `t70pro` branch adds a separate `T70PRO` machine target from stock MT6789
-CPU/GIC/timer evidence. See [bring-up status and checks](doc/t70pro-bringup.md).
-Build both profiles and run the CPU checks using [RECOVERY.md](RECOVERY.md).
-Physical boot and OS user space remain unverified.
 
 ## The XNU Source Tree
 

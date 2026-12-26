@@ -1,6 +1,6 @@
 # T70 Pro initial kernel target
 
-Fork: https://github.com/wwwhana/xnu-mtk, branch `t70pro`.
+Development takes place on [t70pro](https://github.com/t70-pro-multi-os/xnu-mtk/tree/t70pro).
 Baseline: `woaphone/xnu-mtk` branch `yunluo`, commit
 `53bc420e5acda41c1689f6690a85841393a347cf`. It includes an existing native ARM
 port rather than a clean Apple baseline. The kernel lives in a single checkout at
@@ -253,7 +253,8 @@ Drivers/T70Ufs now includes a concrete T70UfsControllerProvider and
 NativeT70UfsBlock. The isolated --t70-ufs build links both into a complete
 plain-arm64 kernel with no undefined symbols, checks the measured 190-slot
 storage ABI, and shares matching original IOStorageFamily aliases with VirtIO.
-Generated IOKit catalogue entries remain in the isolated build tree.
+The XNU_T70_UFS build flag enables the T70PRO catalogue entries.
+The build checks both the final catalogue object and the linked kernel.
 
 The provider requires t70-ufs=1 and the actual MT6789 ADT before mapping
 handoff memory. It validates the stable EBS marker and runtime FDT before
@@ -266,9 +267,9 @@ The capacity policy is inherited from EDK2, not a new device measurement.
 This is retained-link takeover; independent clock/regulator/reset and
 suspend/resume control remain to be implemented.
 
-Post-submission errors stop reads and quarantine uncertain DMA. Failed Stop
-retains DMA, mappings, exclusive claim and a reachable quarantined state;
-there is no reset recovery entry point yet. Host ASan/UBSan executes the
+A retired command error discards its data and allows another read.
+Uncertain DMA ownership stops reads until a successful stop. Failed stops
+retain DMA, mappings and the exclusive claim. Host ASan/UBSan executes the
 real host/transport, stock FDT validator and twelve RAM-boundary cases. A host
 harness executes the production block method for a normal 4 KiB read,
 128 KiB splitting, and a second-chunk failure that completes exactly
@@ -283,8 +284,8 @@ com.apple.filesystems.hfs.kext. Actual QEMU execution selects UUID
 915C4AD8-28EB-5825-A65E-631DAB379D8A and observes vfs_mountroot return zero.
 The real mount list reports hfs/read-only, disk0s1 and dev_t 1:1. Compiler-
 measured offsets are used, and the waiting UUID/IOMedia dictionary and BSD
-device log must agree. Fifteen real reads total 41,984 bytes; failures and
-writes are zero, and fixture hashes are unchanged.
+device log must agree. The PID 1 trials read 46,080 bytes in 16 requests per
+CPU model, with zero write requests and unchanged disk hashes.
 
 The root-vnode checkpoint stops at the actual /dev mount call after root
 setup. It reads the HFS vnode/mount, VDIR, VROOT, MNT_ROOTFS, device vnode
@@ -300,29 +301,8 @@ This change does not alter authentication policy. The empty fixture has
 no /sbin/launchd or OS files; userspace execution remains untested. The /dev
 entry checkpoint establishes completed root setup, not a devfs mount result.
 
-From Mu-Silicium, after the canonical and VirtIO baseline preparation above:
-
-```sh
-python3 Platforms/Teclast/t70proPkg/Xnu/prepare-hfs-root-fixture.py
-python3 Platforms/Teclast/t70proPkg/Xnu/build-kernel.py --t70-ufs
-python3 Platforms/Teclast/t70proPkg/Xnu/prelink-ios.py --kind security-t70-ufs
-python3 Platforms/Teclast/t70proPkg/Xnu/prelink-ios.py --kind security-t70-ufs-hfs
-python3 Platforms/Teclast/t70proPkg/Xnu/qemu-check.py --prelink security-t70-ufs --checkpoint block
-python3 Platforms/Teclast/t70proPkg/Xnu/qemu-check.py --prelink security-t70-ufs --checkpoint root
-python3 Platforms/Teclast/t70proPkg/Xnu/qemu-check.py --prelink security-t70-ufs-hfs --checkpoint root
-python3 Platforms/Teclast/t70proPkg/Xnu/qemu-check.py --prelink security-t70-ufs-hfs --checkpoint mount
-python3 Platforms/Teclast/t70proPkg/Xnu/qemu-check.py --prelink security-t70-ufs-hfs --checkpoint root-vnode
-python3 Platforms/Teclast/t70proPkg/Xnu/qemu-check.py --prelink security-t70-ufs-hfs --checkpoint init
-python3 Platforms/Teclast/t70proPkg/Xnu/verify-storage.py
-```
-
-Current reports include xnu-kernel-t70-ufs-build.json,
-xnu-t70-ufs-{host,device-tree,memory,block-method}-verification.json,
-xnu-qemu-prelink-security-t70-ufs[-hfs]-{block,root,mount,root-vnode,init}-execution.json
-(for the executed combinations), and xnu-storage-verification.json in project
-analysis. The verifier binds results to current sources, generated catalogue,
-bindings, kernel, EFI, runner and fixture hashes. Eleven baseline VM cases
-and two kernel checks were repeated. xnu-root-continuation-integration.json
-records the root-vnode and PID1 continuation checks. Neo ABI/PAC,
-authenticated volumes, userspace and physical-device operation remain unqualified.
-The tests do not boot or write the tablet.
+Use the [current offline validation sequence](https://github.com/t70-pro-multi-os/Mu-Silicium/blob/t70pro/Platforms/Teclast/t70proPkg/Xnu/RECOVERY.md)
+for the storage builds and both CPU models. The blank-volume test checks
+the attempted launchd path, the execve result and the matching kernel panic.
+The summary is in `~/out/t70pro-xnu/analysis/xnu-offline.json`. A successful
+test confirms the expected ENOENT on the empty volume.

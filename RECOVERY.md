@@ -2,10 +2,19 @@
 
 ## 한 번만 준비할 것
 
-비공개 복구 저장소의 `t70pro` 브랜치를 빌더의 `~/src/xnu-mtk` 한 곳에 둔다.
+[공개 원본 저장소](https://github.com/t70-pro-multi-os/xnu-mtk)의 `t70pro` 브랜치를 빌더의 `~/src/xnu-mtk` 한 곳에 둔다.
 기존 소스가 남아 있으면 그 위치에서 계속한다. 기준 커밋은
 `53bc420e5acda41c1689f6690a85841393a347cf`이고 전체 이력이 필요하다.
-과거 경로 `~/teclast-t70pro/xnu-sources/xnu-mtk`는 같은 소스를 가리키는 링크다.
+이전 작업 폴더의 링크도 같은 소스를 가리킨다. origin은 조직 포크이며 upstream은
+[woaphone/xnu-mtk](https://github.com/woaphone/xnu-mtk)다. 새 환경에서만 다음 명령을 사용한다.
+
+```sh
+git clone --single-branch --branch t70pro https://github.com/t70-pro-multi-os/xnu-mtk.git ~/src/xnu-mtk
+git -C ~/src/xnu-mtk remote add upstream https://github.com/woaphone/xnu-mtk.git
+```
+
+기존 작업 폴더에서는 `git pull --ff-only origin t70pro`로 갱신한다.
+[Himax 터치 드라이버](https://github.com/t70-pro-multi-os/t70pro-himax-touch)는 별도 저장소에서 관리한다.
 
 연동 코드는 [Mu-Silicium의 XNU 디렉터리](https://github.com/t70-pro-multi-os/Mu-Silicium/tree/t70pro/Platforms/Teclast/t70proPkg/Xnu)에 있다.
 그곳의 RECOVERY.md에 적힌 도구, 순정 DTB, 원본 입력과 EFI부터 준비한다.
